@@ -1,7 +1,7 @@
 # Estimasi Kandungan Kalori Makanan Indonesia dari Protein, Lemak, dan Karbohidrat Menggunakan Regresi Linear dengan Pembanding SVR
 
 ## Gambaran Proyek
-Proyek ini memperbaiki dan melengkapi repo `uts-data-science-gizi` menjadi proyek akhir Data Science (Progress 1–4) menggunakan alur **CRISP-DM**. Targetnya adalah memprediksi `calories` (kkal; satuan mengikuti dataset, **belum terverifikasi**) dari fitur makronutrien `proteins`, `fat`, dan `carbohydrate` pada dataset makanan Indonesia `nutrition.csv` (1.346 baris × 7 kolom mentah).
+Proyek ini memperbaiki dan melengkapi repo `uts-data-science-gizi` menjadi proyek akhir Data Science (Progress 1–4) menggunakan alur **CRISP-DM**. Targetnya adalah memprediksi `calories` (**kkal** per 100 gram bahan; tertulis `cal` pada deskripsi Kaggle namun merujuk satuan kkal pada Tabel Komposisi Pangan Indonesia) dari fitur makronutrien `proteins`, `fat`, dan `carbohydrate` pada dataset makanan dan minuman Indonesia `nutrition.csv` (1.346 baris × 7 kolom mentah).
 
 Model utama adalah **Linear Regression (OLS)** (`sklearn.linear_model.LinearRegression`, dengan inferensi/diagnostik `statsmodels.OLS`), dan pembandingnya adalah **SVR** (`sklearn.svm.SVR`) — SVM untuk regresi, **bukan SVC**.
 
@@ -15,11 +15,13 @@ Model utama adalah **Linear Regression (OLS)** (`sklearn.linear_model.LinearRegr
 | T3 Kualitas/interpretabilitas | Hasil dapat dijelaskan | Koefisien OLS, diagnostik asumsi, analisis error ≥10 kasus | statsmodels + audit data | Keputusan stakeholder | Sesuai jadwal Progress 4 | ✅ |
 
 ## Sumber Data dan Lisensi
-- **File:** `data/raw/nutrition.csv` (salinan mentah, tidak diubah).
-- **Sumber repo:** https://github.com/nicholas151/uts-data-science-gizi
-- **Lisensi/sumber asli:** **belum terverifikasi**. README repo asal tidak mencantumkan lisensi atau sumber asli dataset.
-- **Kolom `image`:** URL gambar pihak ketiga; tidak dipakai untuk modeling dan tidak diunduh.
-- **Cara verifikasi:** telusuri riwayat commit/README repo asal, cari metadata dataset publik, atau hubungi pemilik repo.
+- **File:** `data/raw/nutrition.csv` (salinan mentah, tidak diubah; seluruh nilai gizi diukur per 100 gram bahan).
+- **Sumber dataset (Kaggle):** [Indonesian Food and Drink Nutrition Dataset](https://www.kaggle.com/datasets/anasfikrihanif/indonesian-food-and-drink-nutrition-dataset) oleh Anas Fikri Hanif.
+- **Sumber primer asli:** Tabel Komposisi Pangan Indonesia (TKPI) — Kementerian Kesehatan Republik Indonesia (`www.panganku.org`).
+- **Repo awal praktikum:** https://github.com/nicholas151/uts-data-science-gizi
+- **Lisensi:** **CC0: Public Domain** (bebas digunakan, dimodifikasi, dan didistribusikan untuk keperluan akademik maupun non-komersial).
+- **Kolom `image`:** URL gambar pihak ketiga yang ditambahkan pada dataset Kaggle; tidak dipakai untuk modeling dan tidak diunduh.
+- **Catatan audit sumber:** Meskipun pengunggah Kaggle menyatakan dataset telah melalui pembersihan awal, audit kualitas data pada proyek ini tetap menemukan 11 baris anomali fisik (`macro_sum > 100 g`) sehingga pembersihan lanjutan wajib dilakukan.
 
 ## Metodologi CRISP-DM
 ```text
@@ -121,7 +123,7 @@ Catatan: jalankan dari root repo karena notebook memakai path relatif `Path.cwd(
 | 1 | 7. Risiko & etika + mitigasi | `01_business_understanding.ipynb` | `[Progress 1 – Capaian 7]` | ✅ |
 | 1 | 8. Nilai bisnis/use-case | `01_business_understanding.ipynb` | `[Progress 1 – Capaian 8]` | ✅ |
 | 1 | 9. Pemetaan stakeholder–data | `01_business_understanding.ipynb` | `[Progress 1 – Capaian 9]` | ✅ |
-| 2 | 1. Sumber data & lisensi/izin | `02_data_understanding_eda.ipynb` | `[Progress 2 – Capaian 1]` | ✅ (lisensi belum terverifikasi) |
+| 2 | 1. Sumber data & lisensi/izin | `02_data_understanding_eda.ipynb` | `[Progress 2 – Capaian 1]` | ✅ (Kaggle CC0; TKPI Kemenkes RI) |
 | 2 | 2. Data dictionary | `02_data_understanding_eda.ipynb` | `[Progress 2 – Capaian 2]` | ✅ |
 | 2 | 3. Kualitas data | `02_data_understanding_eda.ipynb` | `[Progress 2 – Capaian 3]` | ✅ |
 | 2 | 4. EDA ber-insight | `02_data_understanding_eda.ipynb` | `[Progress 2 – Capaian 4]` | ✅ |
@@ -160,10 +162,10 @@ Catatan: jalankan dari root repo karena notebook memakai path relatif `Path.cwd(
 2. **`kategori_kalori` tidak dipakai** karena proyek diubah dari klasifikasi ke regresi; kolom ini turunan target.
 3. **`energi_atwater` tidak jadi fitur model utama** karena hampir deterministik terhadap kalori; dipakai untuk audit, baseline pembanding, dan analisis error.
 4. **Split acak stratified 80/20, `random_state=42`** dipakai karena data cross-sectional (bukan time series).
-5. **11 baris `macro_sum > 100 g` dihapus** karena tidak fisik untuk komposisi per 100 g/satuan sebanding; tercatat di `outputs/cleaning_log.csv`.
+5. **11 baris `macro_sum > 100 g` dihapus** karena tidak fisik untuk komposisi per 100 g yang dikonfirmasi dari metadata sumber dataset; tercatat di `outputs/cleaning_log.csv`.
 6. **`Agar-agar` (`calories==0`) dipertahankan** sebagai kasus valid langka; MAPE tidak dijadikan metrik utama.
-7. **Nama duplikat ternormalisasi dipertahankan** (ditandai) karena tanpa sumber eksternal tidak bisa dipastikan baris mana yang benar.
-8. **Lisensi dataset belum terverifikasi**; README/LICENSE tidak mengklaim lisensi data.
+7. **Nama duplikat ternormalisasi dipertahankan** (ditandai) karena dataset merupakan turunan yang telah dimodifikasi, sehingga tanpa verifikasi baris demi baris ke tabel TKPI asli tidak bisa dipastikan baris mana yang paling akurat.
+8. **Sumber dan lisensi dataset telah diverifikasi** berasal dari dataset Kaggle Anas Fikri Hanif (`CC0: Public Domain`) yang bersumber dari TKPI Kemenkes RI (`www.panganku.org`), sementara lisensi kode repo mengikuti berkas `LICENSE`.
 9. **Modul/minggu praktikum asal model** belum dikonfirmasi pengguna; ditulis sebagai placeholder di notebook 04.
 10. **Tanggal tenggat Progress 4** belum dikonfirmasi; target waktu ditulis "sesuai jadwal Progress 4 mata kuliah".
 11. **Cek 1:** CV 5-fold seluruh data bersih memberi LR R² 0,9489±0,0301, MAE 12,72±1,81, RMSE 34,27±8,70; SVR R² 0,9485±0,0296, MAE 11,48±1,85, RMSE 34,49±8,66. R² test > train dijelaskan oleh variasi split/outlier train.
